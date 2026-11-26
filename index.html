@@ -1,2 +1,167 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Upload pending</title></head><body>Temporary placeholder</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ToyTown Sort — 3D Sorting Challenge</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
+:root{--ink:#17233d;--blue:#36c5ef;--pink:#ff5b9e;--gold:#ffd45c;--green:#59dc9b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1d2946;font-family:Nunito,Arial;color:white;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(600px,92vw);display:flex;align-items:center;gap:12px;background:#15223bdc;border:2px solid #ffffff35;border-radius:18px;padding:10px 15px;box-shadow:0 8px 25px #09142b55}
+.brand{font:800 19px 'Baloo 2';white-space:nowrap;color:#ffe16b;text-shadow:0 2px #a45c24}.stats{display:flex;gap:14px;margin-left:auto;font-size:12px;font-weight:900}.stat b{color:#69e4ff;font-size:16px;display:block}
+.progress{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:min(420px,78vw);height:12px;background:#101a31aa;border:2px solid #ffffff44;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#53e0a1,#f8db61);border-radius:20px;transition:width .35s}
+.objective{position:absolute;top:101px;left:50%;transform:translateX(-50%);background:#fff;color:#25304c;border:3px solid #ffcf54;border-radius:15px;padding:8px 16px;text-align:center;min-width:230px;box-shadow:0 5px 0 #b67b2c;font-weight:900;font-size:13px}.objective span{display:block;color:#74809a;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px;color:#fff;text-shadow:0 2px 5px #14223c}
+.bottom{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#15223bd9;padding:8px 12px;border:1px solid #ffffff3a;border-radius:18px;white-space:nowrap}
+.slot{width:43px;height:40px;border:2px solid #ffffff55;border-radius:10px;background:#ffffff16;display:grid;place-items:center;font-size:21px}.slot.active{border-color:#ffe16b;background:#ffe16b33}
+.hint{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);font-size:12px;background:#15223bd9;padding:8px 14px;border-radius:12px;color:#e9f7ff;text-align:center;max-width:90vw}
+.right{position:absolute;right:15px;top:50%;transform:translateY(-50%);display:grid;gap:9px;pointer-events:auto}.pill{border:0;border-radius:13px;padding:10px 13px;background:#fff;color:#24304b;font:900 12px Nunito;box-shadow:0 4px 0 #b5c4d8;cursor:pointer}.pill b{font-size:17px;display:block}
+#toast{position:absolute;top:165px;left:50%;transform:translateX(-50%);font:800 18px 'Baloo 2';color:#fff;text-shadow:0 3px 5px #18223d;opacity:0;transition:opacity .2s}
+#start,#levelup{position:fixed;inset:0;background:linear-gradient(135deg,#182b50dd,#492d66dd);display:grid;place-items:center;z-index:5}
+.panel{width:min(520px,92vw);background:linear-gradient(145deg,#fff,#e8f5ff);color:#25314e;border:5px solid #ffd65d;border-radius:28px;padding:28px;text-align:center;box-shadow:0 18px 0 #a76b35,0 30px 70px #06112899}
+.panel h1{font:800 clamp(32px,7vw,52px)/.95 'Baloo 2';margin:0 0 10px;color:#273c70}.panel p{font-size:14px;line-height:1.55;color:#53617c}.big{font:800 20px 'Baloo 2';border:0;border-radius:16px;background:linear-gradient(180deg,#ffdc67,#ffad43);color:#563719;padding:13px 30px;box-shadow:0 5px 0 #bf722c;cursor:pointer;margin-top:10px}.keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}.keys span{background:#e5effa;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:900}
+#mobile{display:none;position:fixed;bottom:18px;left:14px;right:14px;justify-content:space-between;pointer-events:none;z-index:3}.pad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:3px;pointer-events:auto}.pad button,.act{border:1px solid #ffffff88;border-radius:12px;background:#15223b99;color:white;font-size:19px;font-weight:900;touch-action:none}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.pad button:nth-child(5){grid-column:2;grid-row:3}.actions{display:flex;align-items:end;gap:8px;pointer-events:auto}.act{width:62px;height:62px;font-size:12px}
+@media(max-width:700px){.top{top:7px;padding:7px 10px}.brand{font-size:15px}.stats{gap:8px;font-size:10px}.stat b{font-size:13px}.progress{top:61px}.objective{top:81px;font-size:11px;padding:6px 10px}.right{right:7px;top:42%;}.pill{padding:8px;font-size:10px}.bottom{bottom:9px}.hint{bottom:155px;font-size:10px}#mobile{display:flex}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="bootError" style="display:none;position:fixed;z-index:20;inset:0;background:#14213d;color:white;place-items:center;padding:28px;text-align:center;font:700 16px Nunito,Arial">
+ <div style="max-width:560px;background:#203455;border:2px solid #ffcf54;border-radius:20px;padding:24px">
+  <div style="font-size:26px;color:#ffda69;margin-bottom:10px">3D scene could not start</div>
+  <p id="bootErrorText" style="line-height:1.5;font-weight:600">Please launch the game using START_GAME.command from the extracted ZIP folder. Opening the HTML file directly can block browser modules.</p>
+ </div>
+</div>
+<div id="hud">
+ <div class="top"><div class="brand">🧸 TOYTOWN SORT</div><div class="stats"><div class="stat">LEVEL<b id="level">01</b></div><div class="stat">SORTED<b id="score">0 / 12</b></div><div class="stat">TIME<b id="time">02:00</b></div><div class="stat">COINS<b id="coins">120</b></div></div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="objective"><span>Current mission</span><strong id="mission">Find & sort the toy cars</strong></div>
+ <div class="cross">＋</div><div id="toast"></div>
+ <div class="right"><button class="pill" id="mapBtn"><b>🗺️</b>MAP</button><button class="pill" id="helpBtn"><b>❔</b>HELP</button><button class="pill" id="pauseBtn"><b>Ⅱ</b>PAUSE</button></div>
+ <div class="bottom" id="inventory"><div class="slot active">✋</div><div class="slot">📦</div><div class="slot">🧸</div><div class="slot">🚗</div><div class="slot">🧩</div><div class="slot">⭐</div></div>
+ <div class="hint" id="hint">WASD to move · Right-drag to look left/right and up/down · Click nearby toys and matching shelves</div>
+</div>
+<div id="mobile"><div class="pad"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div class="actions"><button class="act" id="grab">PICK<br>UP</button><button class="act" id="drop">SORT<br>ITEM</button></div></div>
+<div id="start"><div class="panel"><h1>TOYTOWN<br><span style="color:#ff669d">SORT!</span></h1><p>The toy store is a beautiful disaster. Find the requested toys buried in the clutter, carry them across the shop and place each one on its matching display shelf.</p><div class="keys"><span>WASD / ARROWS MOVE</span><span>RIGHT-DRAG 360° LOOK</span><span>CLICK PICK & SORT</span><span>12 ITEMS PER LEVEL</span></div><p><b>6 toy families · 8 escalating levels · 3D shop floor · timed missions</b></p><button class="big" id="play">ENTER THE TOY STORE →</button></div></div>
+<div id="levelup" style="display:none"><div class="panel"><h1 id="levelTitle">LEVEL COMPLETE!</h1><p id="levelText">Amazing sorting work!</p><button class="big" id="next">NEXT LEVEL →</button></div></div>
+<script>
+window.addEventListener('error',e=>{if(e.message||e.filename){const el=document.getElementById('bootError');if(el){el.style.display='grid';document.getElementById('bootErrorText').textContent='Game startup error: '+(e.message||'A 3D module failed to load')+'. Launch using START_GAME.command from the extracted ZIP folder.';}}});
+window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('bootError');if(el){el.style.display='grid';document.getElementById('bootErrorText').textContent='Game startup error: '+String(e.reason||'3D initialization failed')+'. Launch using START_GAME.command from the extracted ZIP folder.';}});
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,raycaster,held=null,items=[],shelves=[],level=1,sorted=0,targetCount=12,seconds=120,coins=120,paused=false,started=false,toastTimer,lookX=0,lookY=.08,targetYaw=0,targetPitch=.08,pickupScale=0;
+const cats=[
+ {id:'car',name:'Toy Cars',emoji:'🚗',color:0xff5c65,shape:'car'},
+ {id:'blocks',name:'Number Blocks',emoji:'🔢',color:0x38c8f1,shape:'block'},
+ {id:'teddy',name:'Plush Pals',emoji:'🧸',color:0xe9a34b,shape:'teddy'},
+ {id:'ball',name:'Bouncy Balls',emoji:'🏀',color:0x9b67ed,shape:'ball'},
+ {id:'robot',name:'Robot Buddies',emoji:'🤖',color:0x55d89b,shape:'robot'},
+ {id:'puzzle',name:'Puzzle Boxes',emoji:'🧩',color:0xf4ce50,shape:'puzzle'}
+];
+const mats={}; const rand=(a,b)=>a+Math.random()*(b-a); const pick=a=>a[Math.floor(Math.random()*a.length)];
+function mat(c,rough=.34,metal=0){return new THREE.MeshPhysicalMaterial({color:c,roughness:rough,metalness:metal,clearcoat:.72,clearcoatRoughness:.2})}
+function box(w,h,d,m,x=0,y=0,z=0,r=.06){let rr=Math.max(.005,Math.min(r,w*.22,h*.22,d*.22));let geo=new RoundedBoxGeometry(w,h,d,3,rr);let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
+function cylinder(rt,rb,h,m,x,y,z,seg=20){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;return o}
+function labelTexture(text,bg,fg='#fff'){let c=document.createElement('canvas');c.width=512;c.height=128;let x=c.getContext('2d');x.fillStyle=bg;x.roundRect(5,5,502,118,24);x.fill();x.font='bold 48px Arial';x.textAlign='center';x.textBaseline='middle';x.fillStyle=fg;x.fillText(text,256,66);let t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function addLabel(parent,text,bg){let m=new THREE.MeshBasicMaterial({map:labelTexture(text,bg),transparent:true,side:THREE.DoubleSide});let p=new THREE.Mesh(new THREE.PlaneGeometry(2.15,.54),m);p.position.set(0,1.7,0.62);parent.add(p)}
+function createRoom(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xa8dff4);scene.fog=new THREE.Fog(0xa8dff4,29,58);
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.72,8);camera.rotation.order='YXZ';
+ try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(err){const el=$('bootError');el.style.display='grid';$('bootErrorText').textContent='WebGL is unavailable in this browser. Try Chrome with hardware acceleration enabled. Details: '+err.message;throw err;}renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('bootError').style.display='grid';$('bootErrorText').textContent='The 3D graphics context was lost. Reload the game and lower other GPU-heavy tabs.';});renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
+
+ scene.add(new THREE.HemisphereLight(0xe8f8ff,0x9b7891,2.5));let sun=new THREE.DirectionalLight(0xfff4df,3.2);sun.position.set(-8,15,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;sun.shadow.bias=-.00025;scene.add(sun);
+ let floor=box(32,.3,28,mat(0xe8f0f4,.22,.08),0,-.2,0);floor.receiveShadow=true;
+ // polished aisle runners and premium trim
+ for(let z of [-9,-3,3,9]){let runner=box(1.15,.018,24,mat(0xc4e9f0,.24,.06),0,-.035,z*.25,.16);scene.add(runner)}
+ for(let x of [-15.8,15.8])scene.add(box(.12,.28,27,mat(0xffd76a,.22,.2),x,.05,0,.05));
+ // tile grid
+ for(let x=-15;x<=15;x+=2)for(let z=-13;z<=13;z+=2){let tile=box(1.96,.015,1.96,mat(((x+z)/2)%2?0xfaf1df:0xe9dfd0),x,-.035,z);tile.castShadow=false}
+ // walls and vivid trims
+ scene.add(box(32,7,.45,mat(0x4d5ac1),0,3.3,-14));scene.add(box(.45,7,28,mat(0xff8d9d),-16,3.3,0));scene.add(box(.45,7,28,mat(0xffd06d),16,3.3,0));
+ scene.add(box(32,.25,.5,mat(0xffd65e),0,6.8,-14));
+ // ceiling light panels
+ for(let x=-10;x<=10;x+=5){let l=new THREE.PointLight(0xfff3d7,65,14);l.position.set(x,5.8,0);scene.add(l);let p=box(2.4,.08,1.1,mat(0xffffff,0.2),x,6.35,0);p.material.emissive=new THREE.Color(0xffffff);p.material.emissiveIntensity=.6}
+ // colourful wall posters
+ for(let i=0;i<5;i++){let p=box(3,1.6,.12,mat([0xffd34e,0x62d7f3,0xff83b1,0x8ce2b4,0xa38af3][i]),-11+i*5,4.9,-13.72);let t=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.25),new THREE.MeshBasicMaterial({map:labelTexture(['PLAY BIG!','BUILD IT!','HUG A PAL!','HAVE FUN!','PUZZLE TIME'][i],'#'+['e5a82b','279ab9','c7477a','27986a','6545a9'][i]),side:THREE.DoubleSide}));t.position.set(p.position.x,4.9,-13.64);scene.add(t)}
+ // central display islands
+ for(let z of [-5,0,5]){let table=box(5,.65,2.2,mat(0x45c6d9),rand(-5,5),.35,z);table.position.x=Math.round(table.position.x/5)*5;let top=box(5.15,.12,2.3,mat(0xfff6df),table.position.x,.74,z);scene.add(table,top);for(let dx of [-2.25,2.25])for(let dz of [-.85,.85])scene.add(box(.16,.7,.16,mat(0xffb65e),table.position.x+dx,.2,z+dz))}
+ // back wall shelving categories
+ cats.forEach((cat,i)=>{
+   let x=-12+i*4.8,z=-12.1;let g=new THREE.Group();g.position.set(x,0,z);
+   let base=box(4.25,.35,1.2,mat(0x283d68),0,.35,0);g.add(base);
+   let back=box(4.25,2.9,.22,mat([0xff789d,0x3fadd1,0x8b6acb,0x47b78e,0xe3a348,0xd3ae46][i]),0,1.85,-.48);g.add(back);
+   for(let y of [1.05,1.85,2.65]){let shelf=box(4.1,.14,1.15,mat(0xfff7e9,.2,.08),0,y,0,.07);g.add(shelf);g.add(box(4.12,.035,.055,mat(0xffd66a,.2,.22),0,y+.08,.56,.018))}
+   let header=box(4.32,.18,.3,mat(0xffd45d,.2,.12),0,3.95,0,.07);g.add(header);
+   for(let dx of [-1.95,1.95])g.add(box(.13,3,.15,mat(0xffd15f),dx,1.7,.02));
+   let sign=new THREE.Mesh(new THREE.PlaneGeometry(3.7,.72),new THREE.MeshBasicMaterial({map:labelTexture(cat.emoji+'  '+cat.name,'#'+cat.color.toString(16).padStart(6,'0')),side:THREE.DoubleSide}));sign.position.set(0,3.65,.1);g.add(sign);
+   g.userData={cat};scene.add(g);shelves.push(g);
+ });
+ // columns, plants, checkout
+ for(let x of [-15,15])for(let z of [-8,0,8]){let c=cylinder(.42,.5,6.2,mat(0x70c9d8),x,3,z);scene.add(c)}
+ let counter=box(5,1.2,1.2,mat(0xff8c9e),-11,.6,9);scene.add(counter,box(5.1,.16,1.3,mat(0xffdf74),-11,1.25,9));
+}
+function makeToy(cat,x,z){
+ let g=new THREE.Group();let body=mat(cat.color,.22,.08),dark=mat(0x26344e,.28,.08),white=mat(0xffffff,.2),accent=mat(0xffdf78,.2,.18);
+ const addSphere=(rad,m,x,y,z,seg=24)=>{let q=new THREE.Mesh(new THREE.SphereGeometry(rad,seg,Math.max(12,seg-6)),m);q.position.set(x,y,z);q.castShadow=true;q.receiveShadow=true;g.add(q);return q;};
+ if(cat.shape==='car'){g.add(box(.92,.3,.5,body,0,.22,0,.14),box(.46,.26,.4,mat(0xb8edff,.16,.16),-.04,.48,0,.12));g.add(box(.26,.035,.46,accent,.22,.33,0,.018));for(let dx of [-.27,.28])for(let dz of [-.25,.25]){let w=cylinder(.12,.12,.09,dark,dx,.12,dz,16);w.rotation.x=Math.PI/2;g.add(w)}}
+ if(cat.shape==='block'){g.add(box(.64,.64,.64,body,0,.34,0,.13));let n=new THREE.Mesh(new THREE.PlaneGeometry(.38,.38),new THREE.MeshBasicMaterial({map:labelTexture(''+(1+Math.floor(Math.random()*9)),'#'+cat.color.toString(16).padStart(6,'0')),side:THREE.DoubleSide}));n.position.set(0,.31,.3);g.add(n)}
+ if(cat.shape==='teddy'){let b=addSphere(.34,body,0,.4,0);let belly=addSphere(.22,mat(0xffd5a2,.55),0,.39,.22);let h=addSphere(.245,body,0,.82,0);for(let dx of [-.17,.17]){let e=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),body);e.position.set(dx,.98,0);g.add(e);let eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),dark);eye.position.set(dx*.7,.81,.2);g.add(eye)}}
+ if(cat.shape==='ball'){let b=addSphere(.37,body,0,.4,0,32);let stripe=new THREE.Mesh(new THREE.TorusGeometry(.35,.035,8,32),accent);stripe.position.y=.38;stripe.rotation.x=Math.PI/2;g.add(stripe)}
+ if(cat.shape==='robot'){g.add(box(.5,.52,.4,body,0,.48,0,.12),box(.58,.36,.44,accent,0,.96,0,.12));g.add(box(.26,.07,.045,mat(0x243653,.2),0,.88,.24,.02));for(let dx of [-.13,.13]){let e=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),dark);e.position.set(dx,1,.22);g.add(e)}g.add(box(.16,.12,.12,dark,0,.78,.25))}
+ if(cat.shape==='puzzle'){g.add(box(.72,.5,.58,body,0,.34,0,.12));g.add(box(.22,.07,.62,accent,0,.6,0,.025));g.add(box(.18,.18,.08,accent,0,.64,.03));g.add(box(.18,.18,.08,accent,.36,.32,.03))}
+ g.position.set(x,.02,z);g.rotation.y=rand(0,Math.PI*2);g.userData={cat,baseY:.02,home:new THREE.Vector3(x,.02,z),toy:true};scene.add(g);items.push(g);return g;
+}
+function populate(){
+ items.forEach(o=>scene.remove(o));items=[];let count=65+level*12;
+ for(let i=0;i<count;i++){let cat=pick(cats);let x=rand(-13,13),z=rand(-10,10);if(Math.abs(z+12)<2)z+=3;let o=makeToy(cat,x,z);o.position.y=.03;let s=rand(.7,1.12);o.scale.setScalar(s)}
+ // objective items guaranteed near play area
+ let mission=missionCat();for(let i=0;i<targetCount;i++){let x=rand(-10,10),z=rand(-8,8);let o=makeToy(mission,x,z);o.position.y=.06;o.scale.setScalar(rand(.9,1.2))}
+}
+function missionCat(){return cats[(level-1)%cats.length]}
+function updateUI(){let c=missionCat();$('level').textContent=String(level).padStart(2,'0');$('score').textContent=sorted+' / '+targetCount;$('mission').textContent='Find & sort '+c.name;$('bar').style.width=(sorted/targetCount*100)+'%';$('coins').textContent=coins}
+function showToast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1500)}
+function sound(freq=500,dur=.09,type='sine'){try{let a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur)}catch(e){}}
+const PICKUP_RANGE=2.7, SHELF_RANGE=3.8;
+function worldPos(o){let v=new THREE.Vector3();o.getWorldPosition(v);return v}
+function distanceTo(o){return camera.position.distanceTo(worldPos(o))}
+function intersect(ndcX=0,ndcY=0){raycaster.setFromCamera(new THREE.Vector2(ndcX,ndcY),camera);return raycaster.intersectObjects([...items,...shelves],true)}
+function rootToy(obj){while(obj&&!obj.userData.toy)obj=obj.parent;return obj}
+function rootShelf(obj){while(obj&&!obj.userData.cat)obj=obj.parent;return obj}
+function clickAction(event){if(!started||paused)return;let ndcX=0,ndcY=0;if(event&&!isMobile()){const r=renderer.domElement.getBoundingClientRect();ndcX=((event.clientX-r.left)/r.width)*2-1;ndcY=-((event.clientY-r.top)/r.height)*2+1;}let hits=intersect(ndcX,ndcY);if(!hits.length&&event&&!isMobile())hits=intersect(0,0);if(!hits.length){showToast(held?'Aim at the shelf':'Aim at a toy');return;}let hit=hits[0].object;
+ if(held){let shelf=rootShelf(hit);if(!shelf){showToast('Aim at a category shelf');return;}let d=distanceTo(shelf);if(d>SHELF_RANGE){showToast('Walk closer to the shelf to put this back');return;}if(shelf.userData.cat.id===held.userData.cat.id){camera.remove(held);scene.remove(held);held=null;sorted++;coins+=5;sound(760,.13,'triangle');showToast('✨ PERFECT SORT! +5 COINS');updateUI();if(sorted>=targetCount)completeLevel()}else{sound(150,.2,'sawtooth');showToast('Wrong shelf — find '+held.userData.cat.name+'!')}return;}
+ let toy=rootToy(hit);if(!toy){showToast('Aim at a toy to pick it up');return;}let d=distanceTo(toy);if(d>PICKUP_RANGE){showToast('Too far away — walk closer to pick this up');return;}held=toy;items=items.filter(x=>x!==toy);toy.userData.toy=false;camera.add(toy);toy.position.set(.12,-.38,-1.05);toy.rotation.set(.12,-.18,0);pickupScale=0;toy.scale.setScalar(.04);sound(420,.08);showToast('Picked up '+toy.userData.cat.name);
+}
+function completeLevel(){paused=true;$('levelTitle').textContent='LEVEL '+level+' COMPLETE!';$('levelText').textContent='You restored the toy store! +'+(targetCount*5)+' coins. The next shop is bigger and busier.';$('levelup').style.display='grid';coins+=targetCount*5;updateUI();sound(880,.4,'triangle')}
+function nextLevel(){level++;sorted=0;targetCount=Math.min(24,12+Math.floor((level-1)*1.7));seconds=Math.max(65,130-level*7);if(held){camera.remove(held);scene.remove(held);held=null}pickupScale=0;populate();updateUI();paused=false;$('levelup').style.display='none';camera.position.set(0,1.72,8);lookX=targetYaw=0;lookY=targetPitch=.08;camera.rotation.set(lookY,lookX,0,'YXZ')}
+function init(){clock=new THREE.Clock();raycaster=new THREE.Raycaster();createRoom();populate();updateUI();camera.lookAt(0,1,0);lookX=targetYaw=camera.rotation.y;lookY=targetPitch=camera.rotation.x;renderer.domElement.addEventListener('click',e=>{if(!started)return;clickAction(e)});let mouseLook=null;
+ renderer.domElement.addEventListener('pointerdown',e=>{if(!isMobile()&&e.button===2){mouseLook={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);e.preventDefault();}});
+ renderer.domElement.addEventListener('pointermove',e=>{if(mouseLook){targetYaw-=(e.clientX-mouseLook.x)*.0045;targetPitch+=(e.clientY-mouseLook.y)*.0045;targetYaw=THREE.MathUtils.clamp(targetYaw,-1.35,1.35);targetPitch=THREE.MathUtils.clamp(targetPitch,-.62,.58);mouseLook.x=e.clientX;mouseLook.y=e.clientY;}});
+ window.addEventListener('pointerup',()=>mouseLook=null);
+ renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+ let touchLook=null;
+ renderer.domElement.addEventListener('pointerdown',e=>{if(isMobile()){touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture?.(e.pointerId);}});
+ renderer.domElement.addEventListener('pointermove',e=>{if(touchLook&&touchLook.id===e.pointerId){targetYaw-=(e.clientX-touchLook.x)*.006;targetPitch+=(e.clientY-touchLook.y)*.006;targetYaw=THREE.MathUtils.clamp(targetYaw,-1.35,1.35);targetPitch=THREE.MathUtils.clamp(targetPitch,-.62,.58);touchLook.x=e.clientX;touchLook.y=e.clientY;}});
+ ['pointerup','pointercancel'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>touchLook=null));
+ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});animate()}
+let keys={},touchMove={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape')paused=!paused});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function isMobile(){return matchMedia('(pointer:coarse)').matches}
+document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();touchMove[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>touchMove[k]=false))});
+$('grab').onclick=()=>{if(held)return;let h=intersect().find(h=>rootToy(h.object));if(!h){showToast('Aim the centre crosshair at a toy');return;}let o=rootToy(h.object),d=distanceTo(o);if(d>PICKUP_RANGE){showToast('Too far away — move closer');return;}held=o;items=items.filter(x=>x!==o);o.userData.toy=false;camera.add(o);o.position.set(.12,-.38,-1.05);o.rotation.set(.12,-.18,0);pickupScale=0;o.scale.setScalar(.04);showToast('Picked up '+o.userData.cat.name)};
+$('drop').onclick=()=>{if(!held){showToast('Pick up a toy first');return;}let hits=intersect(),shelf=hits.map(h=>rootShelf(h.object)).find(Boolean);if(!shelf){showToast('Aim at the matching shelf');return;}if(distanceTo(shelf)>SHELF_RANGE){showToast('Walk closer to the shelf');return;}if(shelf.userData.cat.id===held.userData.cat.id){camera.remove(held);scene.remove(held);held=null;sorted++;coins+=5;updateUI();sound(760,.13,'triangle');showToast('✨ PERFECT SORT! +5 COINS');if(sorted>=targetCount)completeLevel()}else showToast('Wrong shelf — try '+held.userData.cat.name)};
+$('play').onclick=()=>{$('start').style.display='none';started=true;showToast('Find '+missionCat().name+'!')};
+$('next').onclick=nextLevel;
+$('pauseBtn').onclick=()=>{paused=!paused;showToast(paused?'Paused':'Back to sorting')};
+$('helpBtn').onclick=()=>showToast('Pick up toys, then click the matching category shelf');
+$('mapBtn').onclick=()=>showToast('Shelves are along the far wall — follow the category signs!');
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+ lookX=THREE.MathUtils.damp(lookX,targetYaw,14,dt);lookY=THREE.MathUtils.damp(lookY,targetPitch,14,dt);camera.rotation.set(lookY,lookX,0,'YXZ');
+ if(started&&!paused){let f=(keys.w||keys.arrowup||touchMove.forward?1:0)-(keys.s||keys.arrowdown||touchMove.back?1:0),side=(keys.d||keys.arrowright||touchMove.right?1:0)-(keys.a||keys.arrowleft||touchMove.left?1:0);let dir=new THREE.Vector3(side,0,-f);if(dir.lengthSq())dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),lookX);camera.position.addScaledVector(dir,dt*5.2);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-14.5,14.5);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-12.5,12.5);if(held){pickupScale=THREE.MathUtils.damp(pickupScale,.72,10,dt);held.scale.setScalar(pickupScale);held.position.set(.12,-.38+Math.sin(performance.now()*.002)*.012,-1.05);held.rotation.set(.12,Math.sin(performance.now()*.0015)*.045-.18,0)}seconds-=dt;if(seconds<=0){seconds=0;paused=true;showToast('Time up! Try again — your progress is saved for this level.')}$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0');items.forEach((o,i)=>{o.rotation.y+=dt*.08*Math.sin(i);})}renderer.render(scene,camera)}
+init();
+</script>
+</body></html>
